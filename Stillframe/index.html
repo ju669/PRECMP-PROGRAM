@@ -1,0 +1,70 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Stillframe Studio</title>
+
+<link rel="stylesheet" href="style.css">
+
+<input id=textureInput type=file hidden accept=".png,.jpg,.jpeg,.webp" onchange="chooseAsset(this,'texture')"><input id=modelInput hidden type=file multiple accept=".gltf,.glb,.obj,.stl,.fbx,.mtl,.bin,.png,.jpg,.jpeg,.webp" onchange="chooseAsset(this,'model')"><input id=envInput hidden type=file accept=".hdr,.exr,.jpg,.jpeg,.png,.webp" onchange="chooseAsset(this,'env')"><input id=imageInput hidden type=file accept=".jpg,.jpeg,.png,.webp" onchange="chooseAsset(this,'image')"><header><i>✳</i><strong>Stillframe</strong><span class=sep></span><input id=projectName aria-label="프로젝트 이름" title="프로젝트 이름 편집" maxlength="70" onchange="this.value=this.value.trim()||'새 프로젝트';dirty=true"><span class=push></span>
+<button onclick="play(false);manual.showModal()">가이드</button><button onclick="startImport(true)">＋ 새 프로젝트</button><button onclick="file.click()">열기</button><input hidden type=file id=file accept=".stillframe,.zip"><button id=saveBtn onclick="save()">프로젝트 저장</button><button id=exportBtn class=primary onclick="outStart.value=1;outEnd.value=cache.length;outEnd.max=outStart.max=cache.length;updateOut();exp.showModal();play(false)">내보내기 ↗</button></header>
+<div id=welcome hidden><div class=welcomeBody><small class=tag>STILLFRAME　 /　 VFX STUDIO</small><h1>첫 컷을 불러오세요</h1><p>영상에서 작업 구간을 고르거나 이미지 시퀀스를 추가하세요.<br>배경 추적과 AI 인물 분리는 이 브라우저 안에서 실행됩니다.</p>
+<button class=primary onclick="startImport(true)">＋ 영상 · 이미지 선택</button> <button onclick="file.click()">프로젝트 열기</button>
+<p>파일을 여기로 드래그해도 됩니다.　·　MP4 / WebM / PNG / JPG / .stillframe</p>
+<div class=workflow><div><small>01 / TRACK</small><h3>배경 추적</h3><p>채택점과 제외점, 이동량과 회전 확인</p></div><div><small>02 / COMPOSITE</small><h3>3D 합성</h3><p>3D 모델과 HDRI 불러오기, 재질과 조명 조절</p></div><div><small>03 / ANIMATE</small><h3>애니메이션</h3><p>키프레임 편집과 PNG 시퀀스 출력</p></div></div></div></div>
+<input type=file hidden multiple accept="video/*,image/png,image/jpeg,image/webp,.mov,.m4v" id=mediaFiles>
+<dialog id=manual style="width:min(700px,94vw)"><div class=row><strong>Stillframe　 작업 가이드</strong><button class=push onclick="manual.close()">닫기</button></div>
+<p>파일은 이 기기에서 처리됩니다. Chrome과 WebGL 2 환경을 권장합니다. 프로젝트는 자동 저장되지 않습니다.</p>
+<h3>01　컷 만들기</h3><p>새 프로젝트로 영상 하나 또는 이미지 여러 장을 고르세요. 타임라인에서 컷 시작과 끝을 정하고 FPS를 확인하세요. VFR 영상이나 프레임 일치가 중요한 작업은 미리 일정한 FPS로 변환하거나 이미지 시퀀스를 사용하세요. 컷당 최대 240프레임이며 작업용 프록시 크기는 최대 960 × 540입니다.</p>
+<h3>02　트래킹 검사</h3><p>3D 카메라가 있는 컷은 공간 고정이 기본입니다. 컷의 첫 프레임에서 모델별 상대 거리를 정한 후 재생하세요. 촬영 카메라의 이동과 회전에 따라 가까운 물체와 먼 물체의 움직임이 달라집니다. 소품이 놓일 자리를 지정하려면 배치 높이(카메라 높이 기준)를 먼저 정하고 바닥에 위치 지정을 누른 뒤 바닥을 클릭하세요. 그림자는 라이팅의 주광과 바닥 투영 그림자로 조절합니다. 3D 카메라 JSON은 동일한 컷과 프레임 수에서 사용하세요. 새 영상은 기본적으로 2D 추적을 사용합니다. 3D 카메라를 연결하면 거리와 투영 기능을 사용할 수 있습니다. 상대 거리 100%는 기준 깊이입니다. 숫자가 작을수록 카메라에 가까워져 카메라가 옆으로 이동할 때 시차가 커집니다. 컷 전환이나 카메라가 다른 영상에는 같은 카메라 데이터를 적용하지 마세요.</p><h3>2D 평면 모드</h3><p>매치무브를 열고 두 번째 프레임 이후에서 확인하세요. 청록점은 채택한 점, 주황점은 제외한 점입니다. 점을 클릭하면 이전 위치와 오차가 보입니다. 흰 십자는 첫 프레임의 중심, 청록 십자는 측정 위치, 연두 원은 현재 적용 위치입니다. 격자와 추적 끔 / 자동 추적 / 최종 적용을 비교하세요.</p><p>가로 +100은 전체 CG를 오른쪽으로 100 작업 픽셀 옮깁니다. 이미지 자체는 움직이지 않습니다. 특정 시점만 수정하려면 뷰어에서 드래그해 보정 키를 찍고, 앞뒤에 0 키를 추가하세요. 미끄러짐이 심하면 고정 배경에 영역을 지정하고 재추적하세요. 2D 이동·회전·균일 배율만 추정하므로 원근 변화와 시차가 큰 경우 별도 카메라 솔브가 필요합니다.</p>
+<h3>03　모델 · 재질</h3><p>모델링에서 모델과 관련 파일을 동시에 선택하세요. GLB 내장 텍스처를 권장합니다. 형상은 정적 상태로 정규화됩니다. 외부 리그 애니메이션, Draco, KTX2는 지원하지 않습니다. 크기와 피벗을 맞춘 뒤 메시 표시를 조정하세요. 재질에서 UV 기반 컬러와 노멀 맵을 연결할 수 있습니다. 거칠기 맵은 G, 금속성 맵은 B 채널입니다. 3D 검사 모드의 드래그와 휠은 합성 카메라에 영향을 주지 않습니다.</p>
+<h3>04　라이팅 · 합성</h3><p>라이팅에서 2:1 파노라마 HDR 또는 단일 레이어 EXR을 불러오세요. HDRI만 보려면 주광과 반구광, 보조광과 윤곽광의 광량을 0으로 맞추세요. 각 조명의 방위각과 고도를 조절하고 3D 검사에서 반사를 확인하세요. 2D 그림자는 소품의 알파를 사용합니다. 로토의 흰 영역은 CG를 가리며 인물 앞 체크는 이를 무시합니다. 애니메이션 패널에서 선택한 모델의 위치, 회전, 크기를 키로 편집합니다.</p>
+<h3>05　전달 · 백업</h3><p>프로젝트 저장은 프록시·AI 매트·추적·편집값과 라이브러리에 불러온 파일을 .stillframe에 함께 담습니다. 저장 파일을 전달할 때 포함된 자료를 확인하세요. 원본 동영상은 저장되지 않습니다. 원본 합성 시 동일 편집본을 연결하세요. 브라우저에서 추출한 SDR PNG와 달리 EXR은 뷰어 톤 매핑·EV·로토·2D 그림자 없이 선형 sRGB RGBA Half로 출력됩니다. 색 관리와 매트 마감은 별도 합성 툴에서 확인하세요. 대형 시퀀스는 구간별로 나누어 출력하세요.</p></dialog>
+<dialog id=importDialog>
+<div class=row><h2 id=importTitle>새 프로젝트</h2><button class=push onclick="importDialog.close()">닫기</button></div>
+<div class=ingest>
+<div>
+<video id=clip muted playsinline controls preload=auto></video><img id=stillPreview hidden>
+<div class=row style="margin-top:10px" id=marks><button onclick="setMark(true)">현재 위치를 시작으로</button><button onclick="setMark(false)">현재 위치를 끝으로</button><span class=push id=clockText></span></div>
+<p id=mediaLabel></p><button onclick="mediaFiles.click()">다른 파일 선택</button>
+</div><div>
+<label id=projField>프로젝트 이름<input id=newName maxlength=70></label>
+<label>컷 이름<input id=cutName maxlength=50></label>
+<div class=row><label>초당 프레임<input id=inputFps type=number min=1 max=120 step=any value="24" onchange="syncRange()"></label><label><span id=firstLabel>시작 (초)</span><input id=first type=number min=0 value=0 step=any onchange="syncRange(true)"></label><label>길이 (프레임)<input id=lengthF type=number value=48 min=1 max=240 onchange="syncRange()"></label></div>
+<p id=rangeSummary></p>
+<label><input type=checkbox id=aiOpt checked> AI 인물 분리 · 추적 시 인물 제외</label>
+<p>컷당 최대 240프레임을 960 × 540 작업판에 맞춥니다. 원본 비율을 유지하며 출력 시 여백을 제거합니다. 영상은 지정한 FPS로 샘플링합니다.</p>
+<button id=ingestBtn class=primary style="width:100%" onclick="ingest()">컷 만들고 추적하기 →</button></div></div>
+</dialog>
+<dialog id=busy><h3 id=workTitle></h3><progress id=meter max=1></progress><div class=row><small id=workCount></small><button class=push id=stopBtn onclick="cancelled=true;this.disabled=true">취소</button></div></dialog>
+<dialog id=cutEdit><h3>컷 관리</h3><label>이름<input id=cutLabel maxlength=50></label><p id=cutInfo></p><div class=row><button onclick="deleteCut()" style="color:#ff997d">컷 삭제</button><button class=push onclick="cutEdit.close()">닫기</button><button class=primary onclick="renameCut()">저장</button></div></dialog>
+<main id=workspace hidden><section><div class=shotrow><nav id=shots></nav><button onclick="startImport(false)">＋ 컷 추가</button><button onclick="manageCut()">컷 관리</button></div><div class=bar id=modes></div><canvas id=view width=960 height=540></canvas>
+<div id=legend hidden><b class=cyan>■ 채택점</b><b class=coral>■ 제외점</b><b>＋ 기준</b><b class=cyan>＋ 자동 추적</b><b class=lime>⊕ 적용 위치</b><small id=compareLabel class=push></small><button onclick="viz.all=!viz.all;this.textContent=viz.all?'가이드 숨기기':'가이드 표시';draw()">가이드 숨기기</button><span id=pointDetails style="width:100%"></span></div>
+<div class=timeline><div id=graphPanel hidden><div id=chartHead><span>최종 중심 이동　<b class=cyan>━ X</b>　<b style="color:#efa0ff">━ Y</b>　<span id=scaleLabel></span></span><span>하단　<span style="color:#8db9a2">■ 정상</span>　<span style="color:#ffcf72">■ 주의</span>　<span class=coral>■ 실패</span></span></div><canvas id=chart width=1000 height=74></canvas></div><div id=lane title="다이아몬드를 드래그해 키 시점 조정"></div><div class=strip id=strip></div><div class=row><button onclick="step(-1)">◀︎│</button><button class=primary id=playBtn onclick="play(!playing)">▶</button><button onclick="step(1)">│▶︎</button><span id=tc class=mono></span><select id=speed><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select><small class=push id=fpsText></small></div></div>
+<footer><small id=proxyText></small><small class=push>SPACE　재생　　← →　프레임</small></footer>
+</section><aside><div class=tabs id=tabs></div><div id=panel></div><hr><div class=row><button id=resetBtn onclick="resetStage()">공정 초기화</button><button class=push onclick="undo()">↶ 실행 취소</button></div><details style="margin-top:16px"><summary>작업 가이드</summary><p>새 프로젝트에서 영상 하나 또는 이름 순으로 정렬할 이미지 여러 장을 고르세요. 컷 추가로 한 프로젝트에 여러 구간을 모을 수 있습니다. 외부 모델은 정적 메시로 불러옵니다. 압축되지 않은 내장 텍스처 GLB를 권장합니다. 3D 검사는 마우스로 회전하고 휠로 확대할 수 있습니다. 검사 시점과 배경은 출력에 포함되지 않습니다. 환경맵은 반사와 간접 조명에 영향을 줍니다. 사용하지 않는 라이브러리 에셋도 프로젝트에 함께 저장됩니다.</p><p>프로젝트 이름은 상단에서 편집하세요. 저장 파일에 작업용 프록시와 편집값이 들어갑니다. 원본 영상과 소리는 포함되지 않습니다. 자동 저장은 지원하지 않습니다.</p><p>매치무브의 2D 추적은 첫 프레임 대비 이동과 회전, 균일한 확대·축소를 추정합니다. 청록색 점은 계산에 채택된 특징점이고 주황색은 제외된 후보입니다. 선은 직전 프레임에서의 이동입니다. 점 개수 옆 값은 채택점의 프레임 간 RMS 오차입니다. 누적 오차와 시차가 발생할 수 있으므로 격자를 켜고 배경과 비교하세요. 화면 중심 기준으로 X는 오른쪽, Y는 아래쪽이 양수입니다. 최종 이동은 자동 이동 × 반영률 + 전체 보정 + 키 보정입니다. 비교 모드는 미리보기에만 적용됩니다. 드래그로 중간 프레임에 첫 키를 만들면 F01에 0 키가 추가됩니다.</p><p>애니메이션에서 타임라인 위 ◆를 드래그하면 키 시점이 바뀝니다. 정지 유지는 다음 키 직전까지 현재 자세를 유지합니다. 첫 키 이전과 마지막 키 이후에는 가장 가까운 자세가 유지됩니다. 첫 편집이 중간 프레임이면 시작 키가 자동 생성됩니다.</p><p>컷마다 설정이 독립적으로 유지됩니다. 모델링에서 소품을 선택하고 화면 위로 드래그하세요. 라이팅은 전체 소품에 적용됩니다. 2D 매치무브는 첫 프레임을 기준으로 배경을 추적합니다. 로토는 인물이 소품 앞을 지나도록 가립니다.</p><p>AI 인물 분리(PP-HumanSeg)와 배경 추적(OpenCV)은 기기 안에서 처리됩니다. 매트 보정은 합성에 적용됩니다. 재추적 시 인물 제외는 AI 원본 매트를 사용합니다. 로토 탭에서 합성 화면을 켜고도 브러시를 사용할 수 있습니다.</p></details></aside></main>
+<dialog id=exp style="background:#191b1e;color:white;border:1px solid #444;border-radius:12px"><h3>현재 컷 내보내기</h3><p><span id=outSize></span> · <span id=formatText>PNG</span> · 무음 · 가이드 제외<br>비교 모드와 관계없이 최종 설정이 출력됩니다.</p><select id=pass onchange="updateOut()"><option value=1>합성</option><option value=2>CG 투명 배경 (로토 적용)</option><option value=3>인물 매트</option><option value=0>원본</option><option value=4>CG 투명 배경 (로토 전)</option><option value=5>EXR · 전체 CG</option><option value=6>EXR · 선택 모델</option><option value=7>원본 영상 재연결 · 합성</option></select> <select id=resolution onchange="updateOut()"><option value=1>1×</option><option value=2>2×</option><option value=4>4×</option></select><div id=sourceControls hidden><button onclick="directSource.click()">원본 동영상 연결</button><input hidden type=file accept="video/*" id=directSource onchange="linkOriginal(this)"><p id=sourceDescription></p></div><div id=selectionField hidden><select class=wide id=outputObject></select></div><div class=row style="margin-top:12px"><label>시퀀스 시작 F<input type=number min=1 id=outStart></label><label>끝 F (포함)<input type=number min=1 id=outEnd></label></div><p id=renderHelp></p><hr><button onclick="exp.close()">닫기</button> <button onclick="renderOut(false)">현재 프레임</button> <button class=primary onclick="renderOut(true)">시퀀스 ZIP</button><button hidden id=stopRender onclick="cancelRender=true">출력 취소</button><p id=statusText></p></dialog>
+<script type="application/octet-stream" id="cv64"></script>
+<script src="vendor/opencv-data-00.js"></script>
+<script src="vendor/opencv-data-01.js"></script>
+<script src="vendor/opencv-data-02.js"></script>
+<script src="vendor/opencv-data-03.js"></script>
+<script src="vendor/opencv-data-04.js"></script>
+<script src="vendor/opencv-data-05.js"></script>
+<script type="application/octet-stream" id="wasm64"></script>
+<script src="vendor/ort-data-00.js"></script>
+<script src="vendor/ort-data-01.js"></script>
+<script src="vendor/ort-data-02.js"></script>
+<script src="vendor/ort-data-03.js"></script>
+<script src="vendor/ort-data-04.js"></script>
+<script src="vendor/ort-data-05.js"></script>
+<script src="vendor/ort-data-06.js"></script>
+<script src="vendor/ort-data-07.js"></script>
+<script type="application/octet-stream" id="model64"></script>
+<script src="vendor/pphumanseg-data-00.js"></script>
+<script src="vendor/pphumanseg-data-01.js"></script>
+<script src="vendor/pphumanseg-data-02.js"></script>
+<script src="vendor/pphumanseg-data-03.js"></script>
+<script src="vendor/pphumanseg-data-04.js"></script>
+<script src="vendor/opencv.js"></script>
+<script src="vendor/ort.js"></script>
+<script src="vendor/three.js"></script>
+<script src="vendor/jszip.js"></script>
+<script src="studio.js"></script>
+</html>
