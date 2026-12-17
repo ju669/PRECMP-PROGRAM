@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>BBStudio</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.bb.studio</string>
+	<key>CFBundleName</key>
+	<string>BB Studio</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>선택한 Studio 프로젝트의 원본과 추적 데이터, 렌더를 읽고 저장합니다.</string>
+</dict>
+</plist>

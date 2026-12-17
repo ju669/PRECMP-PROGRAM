@@ -1,0 +1,219 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>BB Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101215;color:#e4e7ee;font:13px -apple-system,BlinkMacSystemFont,sans-serif;--line:#2a2e35;--mint:#80efc5;--warm:#ffb46e;min-width:980px}button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--mint)}button,select{border:1px solid #343940;background:#22262c;cursor:pointer;border-radius:7px;padding:8px 11px;white-space:nowrap}button:hover,select:hover{border-color:#88909d;background:#313840}button.active,.selected{background:#1a3933!important;color:var(--mint);border-color:#376455}button.primary{color:#10231e;background:var(--mint);font-weight:700;border:0}button:disabled{opacity:.4}header,.row,footer,nav{display:flex;align-items:center;gap:8px}header{height:64px;padding:0 19px;background:#191c21;border-bottom:1px solid var(--line)}header strong{font-size:18px;letter-spacing:-.6px;margin-right:18px}strong i{color:var(--mint);font-style:normal;letter-spacing:-1px}small,.dim{color:#99a3b1;font-size:12px}.sp{flex:1}.mono,output{font:12px Menlo,monospace;color:var(--mint)}main{display:grid;grid-template-columns:214px 1fr 288px;height:calc(100vh - 96px);min-height:600px}aside{background:#191c21;overflow:auto;border-right:1px solid var(--line);padding:16px}aside:last-child{border-left:1px solid var(--line);border-right:0}h3{font-size:13px;margin:4px 0 14px}article{min-width:0;display:flex;flex-direction:column}nav{padding:11px 14px;flex-wrap:wrap}nav button{font-size:12px}#stage{flex:1;position:relative;overflow:hidden;background:#090b0d;display:grid;place-items:center}canvas{position:absolute;touch-action:none;cursor:crosshair}#hint{padding:10px 16px;color:#c0c8d2;background:#181b20;min-height:37px}section{padding:14px 16px 20px}#rail{height:42px;position:relative;margin:16px 8px 9px;cursor:pointer;background:repeating-linear-gradient(90deg,#343942 0 1px,transparent 1px 5%) top/100% 8px no-repeat,#20242b;border-radius:4px}#rail i{position:absolute;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);top:18px;background:var(--mint)}#rail .warn{background:var(--warm);top:31px;height:4px;transform:none;width:3px}#rail .note{background:#b69aff;top:3px;border-radius:50%}#rail b{height:50px;width:2px;position:absolute;top:-4px;background:white}#rail b:before{content:'';position:absolute;left:-4px;border:5px solid transparent;border-top:8px solid white}footer{height:32px;padding:0 18px;border-top:1px solid var(--line);color:#aaa;font-size:12px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}#layers button,.wide{width:100%}#layers button{display:flex;align-items:center;text-align:left;gap:8px;border:1px solid transparent;background:transparent;padding:9px 6px;margin-bottom:2px}#layers button:hover{background:#25292f}#layers span{overflow:hidden;text-overflow:ellipsis}#layers em{color:var(--warm);font:11px Menlo}input[type=text],textarea{display:block;background:#101317;border:1px solid #373b44;border-radius:6px;padding:9px;width:100%;resize:vertical;outline-color:var(--mint)}input[type=range]{width:100%;margin:10px 0}p{line-height:1.55;margin:9px 0}#notes>div{margin-top:10px;border:1px solid #373c47;padding:10px;border-radius:8px;background:#20242a;overflow-wrap:anywhere}#notes button,.tiny{font-size:12px;padding:6px 8px}#notes p{white-space:pre-wrap}#notes .closed{opacity:.6}#risk{color:var(--warm);margin:10px 0;max-height:95px;overflow:auto}#risk button{color:inherit;margin:2px;padding:5px}#busy{position:fixed;inset:0;background:#090b0eca;z-index:5;display:grid;place-items:center}#busy[hidden]{display:none}progress{width:300px;height:12px}#toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);background:#defff3;color:#132d24;padding:12px 18px;border-radius:9px;z-index:7}dialog{background:#20252a;color:white;border:1px solid #454a54;border-radius:14px;width:450px}dialog::backdrop{background:#050608ad}option{background:#24282d}#proj{max-width:200px}
+</style>
+<div id="welcome" style="position:fixed;inset:0;z-index:4;background:#101215;text-align:center;padding-top:27vh"><h1>BB Studio</h1><p>첫 컷을 불러와 추적과 로토 작업을 시작하세요.</p><button id="start" class="primary">＋ 영상 선택</button><p class="dim">H.264 MP4 권장 · 이 Mac에서 처리합니다.</p></div><header><strong><i>BB</i> Studio</strong><select id="proj"></select><button id="importBtn">＋ 컷 열기</button><input hidden type="file" id="file" accept="video/*"><span id="info" class="dim"></span><div class="sp"></div><small id="saved"></small><button id="qc">샷 · 검수</button><button id="versions">버전 관리</button><button id="folder">폴더 열기</button><button class="primary" id="export">내보내기 ↗</button></header>
+<main><aside><h3>레이어 <small id="cnt"></small></h3>
+<button class="primary wide" style="margin-bottom:8px" id="box">▣ 영역으로 자동 로토</button><div class="row"><button id="point" class="sp">⊕ 추적점</button><button id="add" class="sp">◇ 로토</button></div>
+<button id="sub" class="wide tiny" style="margin:7px 0">− 제외 영역 그리기</button>
+<button id="plane" class="wide" style="margin-bottom:6px">▦ 평면 추적</button><button id="camera" class="wide">3D 카메라 복원</button><button class="tiny wide" id="floor" style="margin-top:6px">고정점 3개로 투영 검사</button><p class="dim" id="camdata"></p><div id="layers"></div><hr><button class="primary wide" id="all">전체 자동 추적</button><p class="dim">기준 프레임에서 앞뒤로 추적합니다. 주황 표시는 검토가 필요한 프레임입니다.</p>
+</aside><article><nav><select id="view"><option value="edit">원본 + 가이드</option><option value="plate">원본만</option><option value="mask">흑백 매트</option><option value="alpha">투명 배경</option></select><button id="solo">선택만</button><button id="undo">↶ 실행 취소</button><div class="sp"></div><button id="actual">100%</button><button id="minus">−</button><button id="fit">맞춤</button><button id="plus">＋</button></nav>
+<div id="stage"><canvas id="cv"></canvas></div><div id="hint"></div>
+<section><div class="row"><button id="prev">‹</button><button id="play">▶ 재생</button><button id="next">›</button><output id="number"></output><div class="sp"></div><small>◆ 키　<span style="color:#ffb46e">▏검토</span>　<span style="color:#b69aff">● 메모</span></small><button id="prevK">‹ 키</button><button id="nextK">키 ›</button></div><div id="rail"></div><div class="row dim"><span>1001</span><span class="sp"></span><span id="end"></span></div></section>
+</article><aside><h3>선택 레이어</h3><div id="props"><input id="name" type="text"><p id="data" class="dim"></p><div class="row"><button id="one" class="primary sp">선택 자동 추적</button><button id="del">삭제</button></div><div id="risk"></div></div>
+<hr><h3>로토 매트 전체</h3><div class="row">경계 확장<span class="sp"></span><output id="growV"></output></div><input type="range" min="-16" max="16" id="grow"><div class="row">페더<span class="sp"></span><output id="softV"></output></div><input type="range" min="0" max="18" id="soft">
+<hr><h3>피드백 <small id="openCount"></small></h3><div class="row"><button id="pin">⌖ 위치 찍기</button><small id="target"></small></div><textarea id="comment" rows="3" placeholder="예) 손끝이 빠졌어요. 이 프레임부터 로토 확인" style="margin:9px 0"></textarea><button id="post" class="wide">현재 프레임에 등록</button><div class="row" style="margin-top:8px"><button class="tiny sp" id="share">메모 내보내기</button><button id="merge" class="tiny sp">가져오기</button><input id="commentsFile" type="file" hidden accept=".json"></div><div id="notes"></div></aside></main>
+<footer><span>●　로컬 작업</span><span class="sp"></span>Space 재생　← → 이동　스크롤 확대　Shift + 드래그 화면 이동　Esc 취소</footer>
+<div id="busy" hidden><div><h3 id="label"></h3><progress id="pct" max="100"></progress></div></div><div id="toast" hidden></div><dialog id="dlg"><h3>버전 관리</h3><button id="snapshot">지금 상태 저장</button><div id="history"></div><p class="dim">복원 직전 상태도 버전으로 보관합니다.</p><button id="close">닫기</button></dialog>
+<dialog id="floorD"><h3>3D 투영 검사</h3><p>같은 평면에 있는 추적점 세 개를 고르세요. 첫 점은 원점, 두 번째는 가로 방향, 세 번째는 깊이 방향입니다.</p><div id="choices"></div><p class="dim">카메라와 추적점으로 체크무늬를 투영합니다. 한 점이라도 5px 이상 벗어난 프레임은 주황색으로 표시합니다.</p><button id="project" class="primary">검사 레이어 생성</button> <button onclick="this.parentElement.close()">취소</button></dialog><dialog id="report"><h3>샷 계획과 재생 검수</h3>
+<div class="row"><select id="grade"><option>미분류</option><option>A</option><option>B</option><option>C</option></select>
+<select id="route"><option>고정</option><option>평면 추적</option><option>2.5D 프로젝션</option><option>3D 카메라</option></select>
+<button id="preset">설정 저장</button><button id="apply">적용</button></div>
+<p class="dim">A 자동화 후 검수　B 수동 마감　C 전문가 검토<br>설정은 등급, 경로, 페더, 경계 확장을 재사용합니다.</p>
+<textarea id="task" placeholder="이 컷에서 작업할 내용"></textarea>
+<p>준비 시간(분)　　　 작업 시간(분)</p>
+<div class="row"><input type="number" min="0" style="width:100px;background:#171b20" id="setup"><input type="number" min="0" style="width:100px;background:#171b20" id="minutes"><small id="hands"></small></div>
+<hr><div class="row">재생 판정<select id="verdict"><option>검토 전</option><option>통과</option><option>손보면 통과</option><option>불가</option></select><button id="capture">현재 프레임 저장</button></div>
+<p class="dim">원본 100%에서 로토 깜빡임과 체크무늬 밀림을 확인하세요.</p>
+<textarea id="issue" placeholder="막힌 지점과 다음 조치"></textarea><br><button id="qcSave" class="primary wide">기록 저장</button></dialog>
+<script>
+const $=i=>document.getElementById(i),on=(id,f)=>$(id).onclick=f,C=$('cv'),ctx=C.getContext('2d'),stage=$('stage')
+let actual=false;let id=localStorage.bbId||'empty',s,i=0,l=0,z=1,dx=0,dy=0,tool='',poly=[],pin=null,drag=null,solo=false,playing=false,undo=[],seq=0,ver=[],timer,queue=Promise.resolve(),cache=new Map(),dirty=false,rev=0
+const layer=()=>s.layers[l],view=()=>$('view').value,at=()=>layer()?.path[i],url=x=>'/'+x+'?id='+id,btn=(a,f)=>{let b=document.createElement('button');b.textContent=a;b.onclick=f;return b}
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3700)}
+window.onunhandledrejection=e=>{busy(false);toast(e.reason.message||String(e.reason))}
+async function request(path,obj,blob=false){let r=await fetch(path,obj?{method:'POST',headers:{'X-Studio':'1'},body:obj instanceof File?obj:JSON.stringify(obj)}:{});if(blob&&r.ok)return createImageBitmap(await r.blob());let v=await r.json();if(v.error)throw Error(v.error);return v}
+const api=(cmd,extra={})=>request('/',{id,cmd,s,...extra})
+function busy(on,msg='준비 중',p=0){$('busy').hidden=!on;$('label').textContent=msg;$('pct').value=p}
+function save(){let r=++rev;dirty=true;$('saved').textContent='저장 중';let data=JSON.stringify({id,cmd:'save',s});queue=queue.catch(()=>{}).then(()=>request('/',JSON.parse(data))).then(()=>{if(r===rev){dirty=false;$('saved').textContent='자동 저장됨'}});return queue}
+window.onbeforeunload=e=>{if(dirty)e.returnValue=''}
+function checkpoint(){undo.push(JSON.stringify(s));if(undo.length>15)undo.shift()}
+async function job(cmd,extra={}){
+ stop();busy(true);await queue;await api(cmd,extra)
+ for(;;){await new Promise(r=>setTimeout(r,220));let j=await request('/job');busy(true,j.msg+'　'+j.p+'%',j.p);if(!j.busy){if(j.folder)toast('내보내기 완료 · '+j.folder);break}}
+ await load(false);busy(false)
+}
+async function load(init=true){
+ let r=await request(url('state'));s=r.s;ver=r.versions;let c=r.camera;$('floor').disabled=!c;$('camdata').textContent=c?c.frames+'/'+s.n+' 프레임 · '+c.error+' px 평균 재투영 오차 · '+c.count+'점'+(c.missing.length?' · 누락 '+c.missing.map(j=>j+1001).join(', '):''):'COLMAP · 로컬 실행';localStorage.bbId=id
+ $('proj').replaceChildren(...Object.entries(r.projects).map(([k,v])=>new Option(v,k,false,k===id)))
+ $('welcome').hidden=true;document.querySelector('main').inert=false;document.querySelector('header').inert=false
+ if(init){$('actual').classList.remove('active');actual=false;solo=false;$('solo').classList.remove('active');i=l=dx=dy=0;z=1;undo=[];cache.clear();reset();await job('init');return}
+ $('info').textContent=s.w+' × '+s.h+'　'+s.fps.toFixed(3)+' fps　'+s.n+' F';$('end').textContent=1000+s.n;refresh()
+}
+function reset(){tool='';poly=[];pin=null;drag=null;$('view').value='edit'}
+function refresh(){
+ l=Math.max(0,Math.min(l,s.layers.length-1));let a=layer();$('cnt').textContent=s.layers.length;$('props').hidden=!a
+ $('layers').replaceChildren(...s.layers.map((o,k)=>{let b=btn('',()=>{stop();reset();l=k;refresh()});b.className=k===l?'selected':'';let t=document.createElement('span');t.textContent=({plane:'▦ ',point:'⊕ ',add:'◇ ',sub:'⊖ '})[o.type]+o.name;b.append(t);let m=document.createElement('em');m.textContent=o.dirty?'수정':o.bad.length||'';b.append(m);return b}))
+ $('one').disabled=!!a?.source3D;if(a){$('name').value=a.name;$('data').textContent=Object.keys(a.keys).length+' 키 · '+(a.dirty?'재추적 필요':a.bad.length+' 프레임 검토');if(a.source3D)$('data').textContent='투영 편차 중앙값 '+a.median+' px · 검토 '+a.bad.length+' F';$('risk').replaceChildren(...a.bad.slice(0,80).map(j=>btn('F'+(j+1001),()=>go(j))))}
+ for(let k of ['grow','soft']){$(k).value=s[k];$(k+'V').textContent=s[k]+' px'}
+ notes();timeline();show()
+}
+function timeline(){
+ let a=layer(),rail=$('rail');rail.replaceChildren()
+ function mark(j,c,tag='i'){let m=document.createElement(tag);m.style.left=(100*j/Math.max(1,s.n-1))+'%';m.className=c;rail.append(m)}
+ if(a){Object.keys(a.keys).forEach(j=>mark(j,''));a.bad.forEach(j=>mark(j,'warn'))}
+ s.notes.filter(n=>!n.done).forEach(n=>mark(n.frame,'note'));mark(i,'','b')
+ $('number').textContent='F '+(1001+i)+' / '+(1000+s.n);$('target').textContent='F '+(1001+i)+(pin?' · 위치 지정됨':'')
+ $('hint').textContent=tool?({plane:'같은 평면의 네 모서리를 좌상 → 우상 → 우하 → 좌하 순서로 찍으세요.',box:'대상을 사각형으로 감싸 드래그하세요. 자동으로 윤곽을 찾고 양방향으로 추적합니다.',point:'추적할 무늬나 모서리를 클릭하세요.',pin:'메모를 붙일 위치를 클릭하세요.'})[tool]||'외곽을 순서대로 찍고 첫 점 또는 Enter로 닫으세요.　Backspace 한 점 취소':view()=='mask'?'최종 매트 · 흰색이 남는 영역입니다.':a?.dirty?'키가 변경됐습니다. 선택 자동 추적으로 주변 프레임에 반영하세요.':a?.bad.includes(i)?'⚠ 추적 오차가 큰 프레임입니다. 점을 끌어 위치를 고정하세요.':'점을 드래그하면 현재 프레임에 키가 생깁니다. 위치 수정 후 자동 추적을 실행하세요.'
+}
+function getImage(j){
+ let mode=actual?'full':'frame';let key=mode+j
+ if(!cache.has(key)){let a=new Image();a.src=url(mode)+'&i='+j;cache.set(key,a);if(cache.size>Math.min(65,Math.max(8,Math.floor(145000000/(s.w*s.h)))))cache.delete(cache.keys().next().value)}
+ return cache.get(key)
+}
+function layout(){
+ let r=Math.min(stage.clientWidth/s.w,stage.clientHeight/s.h)*z;C.style.width=s.w*r+'px';C.style.height=s.h*r+'px';C.style.transform='translate('+dx+'px,'+dy+'px)'
+ return r
+}
+async function show(){
+ if(!s)return;let token=++seq;layout()
+ let a=view()=='mask'?await request('/',{cmd:'mask',id,s,i},true):getImage(i)
+ if(a.decode&&!a.complete)await a.decode()
+ if(token!==seq)return
+ if(C.width!==s.w||C.height!==s.h){C.width=s.w;C.height=s.h}
+ ctx.drawImage(a,0,0,C.width,C.height);if(a.close)a.close()
+ let u=1/layout()
+ function line(p,color,closed,handles){
+ if(!p.length)return;ctx.beginPath();for(let v of p)ctx.lineTo(...v);ctx.strokeStyle=color;ctx.lineWidth=1.5*u
+ if(closed){ctx.closePath();ctx.fillStyle=color+'35';ctx.fill()}ctx.stroke()
+ if(handles||p.length==1)for(let [x,y] of p){ctx.beginPath();ctx.arc(x,y,(p.length==1?5:3.25)*u,0,7);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#102126';ctx.lineWidth=u;ctx.stroke()}
+ }
+ if(view()=='alpha'){
+ let m=await request('/',{cmd:'mask',id,s,i},true);if(token!==seq){m.close();return}
+ let off=document.createElement('canvas');off.width=s.w;off.height=s.h;let oc=off.getContext('2d');oc.drawImage(m,0,0);m.close()
+ let v=oc.getImageData(0,0,s.w,s.h).data,img=ctx.getImageData(0,0,s.w,s.h)
+ for(let j=0;j<v.length;j+=4){let k=j/4,t=v[j]/255,b=((Math.floor(k%s.w/24)+Math.floor(k/s.w/24))%2)?45:66;for(let c=0;c<3;c++)img.data[j+c]=img.data[j+c]*t+b*(1-t)}
+ ctx.putImageData(img,0,0)
+ }
+ if(view()=='edit'){
+ s.layers.forEach((o,k)=>{if(solo&&l!==k)return;let p=o.path[i],color=o.type=='sub'?'#ff8982':o.bad.includes(i)?'#ffad55':k==l?'#88ffce':'#85c5ff'
+ if(o.type=='plane'){
+ let [a,b,c,d]=p,ax=b[0]-c[0],ay=b[1]-c[1],bx=d[0]-c[0],by=d[1]-c[1],cx=a[0]-b[0]+c[0]-d[0],cy=a[1]-b[1]+c[1]-d[1],det=ax*by-bx*ay||1,g=(cx*by-bx*cy)/det,h=(ax*cy-cx*ay)/det
+ let xy=(x,y)=>[0,1].map(j=>(a[j]*(1-x-y)+x*b[j]*(1+g)+y*d[j]*(1+h))/(1+g*x+h*y))
+ for(let x=0;x<6;x++)for(let y=0;y<4;y++){
+ ctx.beginPath();for(let [a,b] of [[0,0],[1,0],[1,1],[0,1]])ctx.lineTo(...xy((x+a)/6,(y+b)/4))
+ ctx.fillStyle=(x+y)%2?'#ffffff88':'#080b1377';ctx.fill()}
+ }
+ if(k==l&&o.type=='point')line(o.path.slice(Math.max(0,i-14),i+1).flat(),color,false,false)
+ line(p,color,o.type!='point',k==l&&!playing)})
+ line(poly,'#ffe181',false,true)
+ }
+ if(view()!='mask')for(let p of [...s.notes.filter(n=>n.frame==i&&!n.done&&n.xy).map(n=>n.xy),pin].filter(Boolean))line([p],'#ce98ff',false,true)
+}
+function stop(){playing=false;$('play').textContent='▶ 재생'}
+function go(j){if(poly.length)return toast('먼저 영역을 닫거나 Esc를 누르세요.');i=Math.max(0,Math.min(s.n-1,j));pin=null;timeline();return show()}
+async function play(){
+ if(playing)return stop();if(poly.length)return;playing=true;$('play').textContent='Ⅱ 정지'
+ if(i==s.n-1)i=0
+ while(playing){let start=performance.now();if(view()!='mask')for(let k=i;k<Math.min(i+5,s.n);k++)getImage(k);await go(i);if(!playing)return;if(i>=s.n-1)break;await new Promise(r=>setTimeout(r,Math.max(0,1000/s.fps-performance.now()+start)));if(playing)i++}
+ stop()
+}
+function pos(e){let b=C.getBoundingClientRect();return [Math.max(0,Math.min(s.w-1,(e.clientX-b.left)*s.w/b.width)),Math.max(0,Math.min(s.h-1,(e.clientY-b.top)*s.h/b.height))].map(Math.round)}
+function create(p){checkpoint();let name=({plane:'평면 ',point:'추적점',add:'로토',sub:'제외'})[tool]+' '+(s.layers.length+1);s.layers.push({type:tool,name,keys:{[i]:p},path:Array.from({length:s.n},()=>structuredClone(p)),bad:[],dirty:true});l=s.layers.length-1;reset();refresh();save()}
+C.onpointerdown=e=>{
+ stop();if(drag)return;let p=pos(e),near=q=>Math.hypot(q[0]-p[0],q[1]-p[1])*layout()
+ if(e.shiftKey||e.button==1){drag={pan:true,x:e.clientX-dx,y:e.clientY-dy};C.setPointerCapture(e.pointerId);return}
+ if(tool=='pin'){pin=p;tool='';$('comment').focus();timeline();show();return}
+ if(view()!='edit')return
+ if(tool=='box'){drag={box:p};C.setPointerCapture(e.pointerId);return}
+ if(tool=='plane'){poly.push(p);show();if(poly.length==4){create(poly);job('track',{ids:[l]})}return}
+ if(tool=='point')return create([p])
+ if(tool){if(poly.length>=3&&near(poly[0])<12)return create(poly);poly.push(p);show();return}
+ let best=12,hit
+ s.layers.forEach((o,k)=>{if(solo&&k!=l||o.type!='point'&&k!=l)return;o.path[i].forEach((q,j)=>{if(near(q)<best){best=near(q);hit={k,j}}})})
+ if(hit&&s.layers[hit.k].source3D)return toast("투영 검사는 고정점을 수정하고 다시 생성하세요.");if(hit){checkpoint();l=hit.k;drag=hit;C.setPointerCapture(e.pointerId);refresh()}
+}
+C.onpointermove=e=>{if(!drag)return;if(drag.box){let [x,y]=drag.box,[a,b]=pos(e);poly=[[x,y],[a,y],[a,b],[x,b],[x,y]];show();return}if(drag.pan){dx=e.clientX-drag.x;dy=e.clientY-drag.y;layout();return}
+ let a=layer();at()[drag.j]=pos(e);s.edits=[...new Set([...(s.edits||[]),1001+i])];a.keys[i]=structuredClone(at());a.dirty=true;show()}
+C.onpointercancel=()=>{drag=null;poly=[];show()}
+C.onpointerup=async e=>{if(drag?.box){
+ let box=[drag.box,pos(e)];drag=null;reset();busy(true,'피사체 윤곽 추출 중')
+ try{await queue;let contour=await api('outline',{i,box});tool='add';create(contour);await job('track',{ids:[l]})}finally{busy(false);refresh()}
+ return}
+ if(drag&&!drag.pan){save();refresh()}drag=null}
+function zoom(q){$('actual').classList.remove('active');actual=false;let old=z;z=Math.min(8,Math.max(1,z*q));dx*=z/old;dy*=z/old;if(z==1)dx=dy=0;show()}
+stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?.8:1.25)}
+$('rail').onpointerdown=e=>{stop();$('rail').setPointerCapture(e.pointerId);seek(e)}
+function seek(e){let b=$('rail').getBoundingClientRect();go(Math.round((e.clientX-b.left)/b.width*(s.n-1)))}
+$('rail').onpointermove=e=>{if(e.buttons===1)seek(e)}
+function notes(){
+ $('openCount').textContent=s.notes.filter(n=>!n.done).length+'건 미해결'
+ $('notes').replaceChildren(...s.notes.slice().reverse().map(n=>{
+ let d=document.createElement('div');if(n.done)d.className='closed'
+ d.append(btn('F '+(1001+n.frame)+' ↗',()=>{stop();reset();let k=s.layers.findIndex(a=>a.name==n.layer);if(k>=0)l=k;i=n.frame;refresh()}))
+ let t=document.createElement('small');t.textContent='　'+n.layer;d.append(t)
+ for(let text of n.thread){let p=document.createElement('p');p.textContent=text;d.append(p)}
+ d.append(btn('답글',()=>{let v=prompt('답글');if(v?.trim()){checkpoint();n.thread.push('↳ '+v);save();refresh()}}),btn(n.done?'다시 열기':'해결',()=>{checkpoint();n.done=!n.done;save();refresh()}));return d}))
+}
+on('post',()=>{let v=$('comment').value.trim();if(!v)return toast('메모를 입력하세요.');checkpoint();s.notes.push({frame:i,layer:layer()?.name||'컷',thread:[v],xy:pin,done:false});$('comment').value='';tool='';pin=null;save();refresh()})
+for(let k of ['plane','box','point','add','sub','pin'])on(k,()=>{stop();reset();tool=k;timeline();show()})
+for(let k of ['soft','grow']){$(k).oninput=()=>{s[k]=Number($(k).value);$(k+'V').textContent=s[k]+' px';if(view()=='mask')show()};$(k).onchange=()=>{stop();$('view').value='mask';show();timeline();save()}}
+$('name').onchange=()=>{checkpoint();layer().name=$('name').value.trim()||layer().name;save();refresh()}
+on('del',()=>{if(confirm('선택한 레이어를 삭제할까요?')){checkpoint();s.layers.splice(l,1);save();refresh()}})
+on('undo',()=>{stop();reset();if(undo.length){s=JSON.parse(undo.pop());save()}refresh()})
+on('solo',()=>{solo=!solo;$('solo').classList.toggle('active',solo);show()})
+on('play',play);on('prev',()=>{stop();go(i-1)});on('next',()=>{stop();go(i+1)})
+on('actual',()=>{$('actual').classList.add('active');actual=true;dx=dy=0;z=1/Math.min(stage.clientWidth/s.w,stage.clientHeight/s.h);show()})
+on('floor',()=>{stop();let pts=s.layers.map((o,k)=>[o,k]).filter(([o])=>o.type=='point');if(pts.length<3)return toast('추적점 3개가 필요합니다.');$('choices').replaceChildren(...[0,1,2].map(j=>{let el=document.createElement('select');el.style.maxWidth='125px';el.replaceChildren(...pts.map(([o,k])=>new Option(o.name,k)));el.selectedIndex=pts.findIndex(([o])=>o.name==='노면 '+'ABC'[j]);if(el.selectedIndex<0)el.selectedIndex=j;return el}));$('floorD').showModal()})
+on('project',async()=>{let ids=[...$('choices').children].map(e=>Number(e.value));$('floorD').close();if(ids.some(k=>s.layers[k].dirty))return toast('선택한 점을 먼저 추적하세요.');let g=await api('floor',{ids});checkpoint();s.layers=s.layers.filter(o=>!o.source3D);s.layers.push(g);l=s.layers.length-1;reset();save();refresh()})
+on('camera',()=>{if(confirm('원본 프레임으로 COLMAP 복원을 실행합니다. 시간이 걸리고 별도 디스크 공간이 필요합니다. 시작할까요?'))job('camera')})
+const fields=['task','grade','route','minutes','setup','verdict','issue']
+on('qc',()=>{stop();for(let k of fields)$(k).value=s.qc?.[k]||$(k).options?.[0].value||'';$('hands').textContent=(s.edits||[]).length+' 프레임 직접 수정';$('report').showModal()})
+on('qcSave',()=>{s.qc=Object.fromEntries(fields.map(k=>[k,$(k).value]));save();$('report').close()})
+on('preset',async()=>{await api('preset',{preset:[$('grade').value,$('route').value,s.soft,s.grow]});$('preset').textContent='저장됨'})
+on('apply',async()=>{let a=await api('recall');if(!a.length){$('apply').textContent='설정 없음';return}checkpoint();[$('grade').value,$('route').value,s.soft,s.grow]=a;save();refresh();$('apply').textContent='적용됨'})
+on('capture',async()=>{await api('capture',{i});$('capture').textContent='F'+(1001+i)+' 저장됨'})
+on('fit',()=>zoom(1/z));on('plus',()=>zoom(1.5));on('minus',()=>zoom(.67))
+on('prevK',()=>go(Math.max(0,...Object.keys(layer()?.keys||{}).map(Number).filter(j=>j<i))))
+on('nextK',()=>go(Math.min(s.n-1,...Object.keys(layer()?.keys||{}).map(Number).filter(j=>j>i))))
+$('view').onchange=()=>{stop();tool='';poly=[];show();timeline()}
+for(let k of ['one','all'])on(k,()=>{if(!s.layers.length)return toast('추적점 또는 로토를 추가하세요.');checkpoint();reset();job('track',{ids:k=='one'?[l]:s.layers.map((_,j)=>j)})})
+on('export',async()=>{if(s.layers.some(o=>o.dirty)){if(!confirm('수정한 레이어를 자동 추적한 후 내보낼까요?'))return;checkpoint();await job('track',{ids:s.layers.flatMap((o,k)=>o.dirty?[k]:[])})}await job('export')})
+on('folder',()=>api('open'));on('importBtn',()=>$('file').click())
+$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;stop();busy(true,'영상 복사 중');await queue;let r=await request('/upload',f);id=r.id;s=(await request(url('state'))).s;s.name=f.name;await save();$('file').value='';await load()}
+$('proj').onchange=async()=>{stop();await queue;id=$('proj').value;await load()}
+on('versions',()=>{stop();$('history').replaceChildren(...ver.map(v=>btn(v+'  복원',async()=>{if(!confirm('이 버전으로 돌아갈까요?'))return;$('dlg').close();await queue;await api('restore',{version:v});await load()})));$('dlg').showModal()})
+on('close',()=>$('dlg').close());on('snapshot',async()=>{$('dlg').close();await queue;await api('snapshot');await load(false);toast('버전 저장 완료')})
+document.onkeydown=e=>{if(!s)return;if(!$('busy').hidden||$('dlg').open||e.target.matches('input,textarea,select'))return
+ if(e.key=='Escape'){reset();refresh()}
+ if(e.key=='Enter'&&tool!='plane'&&poly.length>=3)create(poly)
+ if(e.key=='Backspace'&&poly.length){poly.pop();show()}
+ if(e.key=='ArrowLeft')$('prev').click();if(e.key=='ArrowRight')$('next').click()
+ if(e.code=='Space'){e.preventDefault();play()}
+ if((e.metaKey||e.ctrlKey)&&e.key=='z')$('undo').click()
+}
+on('share',()=>{
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({name:s.name,w:s.w,h:s.h,n:s.n,notes:s.notes},null,2)],{type:'application/json'}));a.download=s.name+'-feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+})
+on('merge',()=>$('commentsFile').click())
+$('commentsFile').onchange=async()=>{
+ let f=$('commentsFile').files[0];if(!f)return;$('commentsFile').value=''
+ let r=JSON.parse(await f.text())
+ if(r.n!==s.n||r.w!==s.w||r.h!==s.h||!Array.isArray(r.notes))return toast('같은 크기와 길이의 컷에서 메모 내보내기를 사용하세요.')
+ if(r.name!==s.name&&!confirm('컷 이름이 다릅니다. 그래도 가져올까요?'))return
+ checkpoint()
+ for(let a of r.notes){
+ if(!Number.isInteger(a.frame)||a.frame<0||a.frame>=s.n||!Array.isArray(a.thread)||!a.thread.length||!a.thread.every(t=>typeof t==='string')||(a.xy&&(!Array.isArray(a.xy)||a.xy.length!==2||!a.xy.every(Number.isFinite))))continue
+ let b=s.notes.find(n=>n.frame===a.frame&&n.layer===a.layer&&n.thread[0]===a.thread[0])
+ if(!b)s.notes.push(a);else{b.thread=[...new Set([...b.thread,...a.thread])];b.done=a.done}
+ }
+ save();refresh();toast('피드백을 합쳤습니다.')
+}
+setInterval(()=>fetch('/job').catch(()=>{}),30000)
+on('start',()=>$('file').click())
+async function startApp(){
+ let ids=await request('/projects')
+ if(ids.length){if(!ids.includes(id))id=ids[0];await load()}
+}
+window.onresize=()=>show();startApp()
+</script></html>
